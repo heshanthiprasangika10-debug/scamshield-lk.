@@ -1,0 +1,17 @@
+<h1>ScamShield LK</h1>
+
+<%= form_with url: root_path, data: { turbo: false } do |f| %>
+  <%= f.text_area :message, value: @message, rows: 6, cols: 60, placeholder: "Paste the message here" %>
+  <br>
+  <%= f.submit "Check" %>
+<% end %>
+
+<% if @reasons %>
+  <h2>Warning signs found: <%= @reasons.size %></h2>
+  <ul>
+    <% @reasons.each do |reason| %>
+      <li><%= reason %></li>
+    <% end %>
+  </ul>
+  <p>No warning signs does not guarantee the message is safe.</p>
+<% end %>
