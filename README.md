@@ -1,24 +1,30 @@
-# README
+# 🛡️ ScamShield LK
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+A web app that checks suspicious messages and links for common scam warning signs.
 
-Things you may want to cover:
+## Features
+- Detects requests for OTP, PIN or password
+- Detects fake prize and urgency wording
+- Flags shortened and unsecured links
+- Shows a Low, Medium or High risk level
 
-* Ruby version
+## Tech Stack
+Ruby 3.4, Ruby on Rails 8.1, HTML, CSS
 
-* System dependencies
+## Run Locally
+```bash
+bundle install
+bin/rails server
+```
+Then open http://localhost:3000
 
-* Configuration
+## Run Tests
+```bash
+bin/rails test
+```
 
-* Database creation
+## Limitations
+This is a rule-based checker for English keywords. A low risk result does not mean a message is safe.
 
-* Database initialization
-
-* How to run the test suite
-
-* Services (job queues, cache servers, search engines, etc.)
-
-* Deployment instructions
-
-* ...
+## Author
+Heshanthi Prasangika

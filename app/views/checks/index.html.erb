@@ -1,17 +1,23 @@
-<h1>ScamShield LK</h1>
+<main class="card">
+  <h1>🛡️ ScamShield LK</h1>
+  <p class="subtitle">Check a suspicious message before you trust it.</p>
 
-<%= form_with url: root_path, data: { turbo: false } do |f| %>
-  <%= f.text_area :message, value: @message, rows: 6, cols: 60, placeholder: "Paste the message here" %>
-  <br>
-  <%= f.submit "Check" %>
-<% end %>
+  <%= form_with url: root_path, data: { turbo: false } do |f| %>
+    <%= f.text_area :message, value: @message, rows: 6, placeholder: "Paste the message here", required: true %>
+    <%= f.submit "Check message" %>
+  <% end %>
 
-<% if @reasons %>
-  <h2>Warning signs found: <%= @reasons.size %></h2>
-  <ul>
-    <% @reasons.each do |reason| %>
-      <li><%= reason %></li>
-    <% end %>
-  </ul>
-  <p>No warning signs does not guarantee the message is safe.</p>
-<% end %>
+  <% if @reasons %>
+    <% level = @reasons.size >= 3 ? "high" : (@reasons.any? ? "medium" : "low") %>
+    <section class="result <%= level %>">
+      <h2><%= level.capitalize %> risk</h2>
+      <p>Warning signs found: <%= @reasons.size %></p>
+      <ul>
+        <% @reasons.each do |reason| %>
+          <li><%= reason %></li>
+        <% end %>
+      </ul>
+      <small>Low risk does not guarantee the message is safe.</small>
+    </section>
+  <% end %>
+</main>
