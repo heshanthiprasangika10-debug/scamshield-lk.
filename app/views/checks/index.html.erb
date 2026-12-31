@@ -1,57 +1,113 @@
-<main class="card">
-  <header>
-    <h1>🛡️ ScamShield LK</h1>
-    <p class="subtitle">Check a suspicious message before you trust it. පණිවිඩයක් විශ්වාස කිරීමට පෙර පරීක්ෂා කරන්න.</p>
-  </header>
+<% content_for :title, "ScamShield LK" %>
 
-  <%= form_with url: root_path, data: { turbo: false } do |f| %>
-    <%= f.text_area :message, value: @message, rows: 6, maxlength: 5000, required: true, placeholder: "Paste the message here (English or සිංහල)" %>
-    <%= f.submit "Check message" %>
-  <% end %>
+<div class="shell" data-controller="shield">
+  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="grid-bg" aria-hidden="true"></div>
 
-  <nav class="examples">
-    Try an example:
-    <%= link_to "Prize", root_path(example: "prize") %>
-    <%= link_to "සිංහල", root_path(example: "sinhala") %>
-    <%= link_to "Fake bank", root_path(example: "bank") %>
-    <%= link_to "Normal", root_path(example: "safe") %>
+  <nav class="topbar">
+    <div class="brand"><span class="logo">🛡️</span> ScamShield <b>LK</b></div>
+    <button type="button" class="ghost" data-action="shield#toggleTheme">🌓 Theme</button>
   </nav>
 
-  <% if @result %>
-    <section class="result <%= @result.level %>">
-      <h2><%= @result.level.capitalize %> risk: <%= @result.score %>/100</h2>
-      <progress max="100" value="<%= @result.score %>"></progress>
-      <p>Warning signs found: <%= @result.findings.size %></p>
+  <header class="hero">
+    <span class="pill"><i></i> English + සිංහල scam detection</span>
+    <h1>Think before you <em>click</em>.</h1>
+    <p>Check a suspicious message before you trust it. පණිවිඩයක් විශ්වාස කිරීමට පෙර පරීක්ෂා කරන්න.</p>
+  </header>
 
-      <ul class="findings">
-        <% @result.findings.each do |finding| %>
-          <li>
-            <strong><%= finding.title %></strong> (+<%= finding.points %>)<br>
-            <span><%= finding.advice %></span>
-          </li>
-        <% end %>
-      </ul>
+  <main class="layout">
+    <section class="card checker">
+      <%= form_with url: root_path, data: { turbo: false, shield_target: "form", action: "submit->shield#loading" } do |f| %>
+        <%= f.text_area :message, value: @message, rows: 7, maxlength: 5000, required: true,
+              placeholder: "Paste the message here (English or සිංහල)",
+              data: { shield_target: "input", action: "input->shield#count keydown->shield#shortcut" } %>
 
-      <% if @result.matches.any? %>
-        <h3>Suspicious words</h3>
-        <p class="message"><%= highlight(@message, @result.matches) %></p>
+        <div class="toolbar">
+          <div>
+            <button type="button" class="ghost" data-action="shield#paste">📋 Paste</button>
+            <button type="button" class="ghost" data-action="shield#clear">✖ Clear</button>
+          </div>
+          <small data-shield-target="count">0 / 5000</small>
+        </div>
+
+        <%= f.submit "Check message", class: "primary", data: { shield_target: "submit" } %>
+        <p class="hint">Tip: press Ctrl + Enter to check</p>
       <% end %>
 
-      <% if @result.links.any? %>
-        <h3>Links found (do not open)</h3>
-        <ul>
-          <% @result.links.each do |link| %>
-            <li><code><%= link %></code></li>
+      <div class="examples">
+        <span>Try an example:</span>
+        <%= link_to "🎁 Prize", root_path(example: "prize") %>
+        <%= link_to "🇱🇰 සිංහල", root_path(example: "sinhala") %>
+        <%= link_to "🏦 Fake bank", root_path(example: "bank") %>
+        <%= link_to "💬 Normal", root_path(example: "safe") %>
+      </div>
+      <p class="status" data-shield-target="status" role="status"></p>
+    </section>
+
+    <% if @result %>
+      <section class="card result <%= @result.level %>" data-shield-target="result" data-score="<%= @result.score %>" data-level="<%= @result.level %>">
+        <div class="summary">
+          <div class="gauge">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="track" cx="60" cy="60" r="52" />
+              <circle class="value" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="<%= @result.score %> 100" />
+            </svg>
+            <div><strong data-shield-target="number"><%= @result.score %></strong><small>/ 100</small></div>
+          </div>
+          <div>
+            <h2><%= @result.level.capitalize %> risk</h2>
+            <p>Warning signs found: <%= @result.findings.size %></p>
+            <button type="button" class="ghost" data-action="shield#copyReport">📄 Copy report</button>
+          </div>
+        </div>
+
+        <ul class="findings">
+          <% @result.findings.each do |finding| %>
+            <li>
+              <div><strong><%= finding.title %></strong><b>+<%= finding.points %></b></div>
+              <span><%= finding.advice %></span>
+            </li>
           <% end %>
         </ul>
-      <% end %>
 
-      <small>This is a guide only. A low score does not guarantee the message is safe.</small>
+        <% if @result.matches.any? %>
+          <h3>Suspicious words</h3>
+          <p class="message"><%= highlight(@message, @result.matches) %></p>
+        <% end %>
+
+        <% if @result.links.any? %>
+          <h3>Links found (do not open)</h3>
+          <ul class="links">
+            <% @result.links.each do |link| %>
+              <li><code><%= link %></code></li>
+            <% end %>
+          </ul>
+        <% end %>
+
+        <small>This is a guide only. A low score does not guarantee the message is safe.</small>
+      </section>
+    <% end %>
+
+    <section class="card history" data-shield-target="historyCard" hidden>
+      <div class="toolbar">
+        <h3>Recent checks</h3>
+        <button type="button" class="ghost" data-action="shield#clearHistory">Clear</button>
+      </div>
+      <ul data-shield-target="history"></ul>
+      <small>Only the score and time are saved in this browser, not your message.</small>
     </section>
-  <% end %>
 
-  <footer>
-    <h3>If you already shared details</h3>
-    <p>Call your bank using the number on your card, change your password, and report it to Sri Lanka CERT.</p>
-  </footer>
-</main>
+    <section class="tips">
+      <article><span>🔐</span><h3>Keep secrets</h3><p>Never share your OTP, PIN or password.</p></article>
+      <article><span>🔗</span><h3>Check links</h3><p>Type your bank's address yourself.</p></article>
+      <article><span>⏳</span><h3>Slow down</h3><p>Urgency is a common trick. Verify first.</p></article>
+    </section>
+
+    <details class="card">
+      <summary>If you already shared details</summary>
+      <p>Call your bank using the number on your card, change your password, and report it to Sri Lanka CERT.</p>
+    </details>
+  </main>
+
+  <footer>Built with Ruby on Rails · Stay safe online</footer>
+</div>
