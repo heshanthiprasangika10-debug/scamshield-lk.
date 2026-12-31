@@ -1,15 +1,16 @@
 # 🛡️ ScamShield LK
 
-A web app that checks suspicious messages and links for common scam warning signs.
+A Ruby on Rails app that checks suspicious messages and links for common scam signs, in English and Sinhala.
 
 ## Features
-- Detects requests for OTP, PIN or password
-- Detects fake prize and urgency wording
-- Flags shortened and unsecured links
-- Shows a Low, Medium or High risk level
+- Weighted risk score out of 100 (Low, Medium, High)
+- English and Sinhala scam phrase detection
+- Link analysis: shorteners, IP addresses, look-alike brand domains and more
+- Highlights suspicious words and gives safety advice
+- Messages are not stored in a database and are filtered from logs
 
 ## Tech Stack
-Ruby 3.4, Ruby on Rails 8.1, HTML, CSS
+Ruby, Ruby on Rails 8.1, HTML, CSS, Minitest, GitHub Actions
 
 ## Run Locally
 ```bash
@@ -24,7 +25,7 @@ bin/rails test
 ```
 
 ## Limitations
-This is a rule-based checker for English keywords. A low risk result does not mean a message is safe.
+This is a rule-based guide, not a guarantee. It can miss scams or flag genuine messages, such as a bank reminding you not to share your OTP.
 
 ## Author
 Heshanthi Prasangika

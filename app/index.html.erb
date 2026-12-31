@@ -1,0 +1,57 @@
+<main class="card">
+  <header>
+    <h1>🛡️ ScamShield LK</h1>
+    <p class="subtitle">Check a suspicious message before you trust it. පණිවිඩයක් විශ්වාස කිරීමට පෙර පරීක්ෂා කරන්න.</p>
+  </header>
+
+  <%= form_with url: root_path, data: { turbo: false } do |f| %>
+    <%= f.text_area :message, value: @message, rows: 6, maxlength: 5000, required: true, placeholder: "Paste the message here (English or සිංහල)" %>
+    <%= f.submit "Check message" %>
+  <% end %>
+
+  <nav class="examples">
+    Try an example:
+    <%= link_to "Prize", root_path(example: "prize") %>
+    <%= link_to "සිංහල", root_path(example: "sinhala") %>
+    <%= link_to "Fake bank", root_path(example: "bank") %>
+    <%= link_to "Normal", root_path(example: "safe") %>
+  </nav>
+
+  <% if @result %>
+    <section class="result <%= @result.level %>">
+      <h2><%= @result.level.capitalize %> risk: <%= @result.score %>/100</h2>
+      <progress max="100" value="<%= @result.score %>"></progress>
+      <p>Warning signs found: <%= @result.findings.size %></p>
+
+      <ul class="findings">
+        <% @result.findings.each do |finding| %>
+          <li>
+            <strong><%= finding.title %></strong> (+<%= finding.points %>)<br>
+            <span><%= finding.advice %></span>
+          </li>
+        <% end %>
+      </ul>
+
+      <% if @result.matches.any? %>
+        <h3>Suspicious words</h3>
+        <p class="message"><%= highlight(@message, @result.matches) %></p>
+      <% end %>
+
+      <% if @result.links.any? %>
+        <h3>Links found (do not open)</h3>
+        <ul>
+          <% @result.links.each do |link| %>
+            <li><code><%= link %></code></li>
+          <% end %>
+        </ul>
+      <% end %>
+
+      <small>This is a guide only. A low score does not guarantee the message is safe.</small>
+    </section>
+  <% end %>
+
+  <footer>
+    <h3>If you already shared details</h3>
+    <p>Call your bank using the number on your card, change your password, and report it to Sri Lanka CERT.</p>
+  </footer>
+</main>
